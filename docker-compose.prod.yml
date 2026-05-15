@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aiclex-db
+    restart: always
+    environment:
+      POSTGRES_USER: aiclex
+      POSTGRES_PASSWORD: aiclex_secure_2024
+      POSTGRES_DB: aiclex
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U aiclex']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: aiclex-redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    ports:
+      - '127.0.0.1:6379:6379'
+    command: redis-server --appendonly yes
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: aiclex-api
+    restart: always
+    ports:
+      - '127.0.0.1:4000:4000'
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://aiclex:aiclex_secure_2024@postgres:5432/aiclex?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - /home/aiclex/aiclex/uploads:/app/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    container_name: aiclex-web
+    restart: always
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment:
+      - NEXT_PUBLIC_API_URL=https://app.aiclex.co.in/api/v1
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:

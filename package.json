@@ -1,0 +1,24 @@
+{
+  "name": "aiclex-business-os",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,css,md}\"",
+    "db:generate": "pnpm --filter @aiclex/database db:generate",
+    "db:push": "pnpm --filter @aiclex/database db:push",
+    "db:migrate": "pnpm --filter @aiclex/database db:migrate",
+    "db:studio": "pnpm --filter @aiclex/database db:studio"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.0",
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
